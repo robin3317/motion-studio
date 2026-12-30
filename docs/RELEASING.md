@@ -69,6 +69,21 @@ git push origin v0.3.1-beta
 gh release create v0.3.1-beta dist\motion-studio-skill-v0.3.1-beta.zip dist\motion-studio-plugin-v0.3.1-beta.zip --prerelease --title "motion-studio v0.3.1-beta" --notes-file dist\release-notes-v0.3.1-beta.md
 ```
 
+### Example: v1.0.0 (stable)
+A stable release has **no** `--prerelease`; `--latest` marks it as the newest one. Stop at the first command that fails.
+```powershell
+python tests\test_update_check.py
+python tests\test_visual_audit.py
+python tests\regression.py --record
+python tests\build_release.py
+git add -A
+git commit -m "motion-studio v1.0.0"
+git push origin main
+git tag v1.0.0
+git push origin v1.0.0
+gh release create v1.0.0 dist\motion-studio-skill-v1.0.0.zip dist\motion-studio-plugin-v1.0.0.zip --latest --title "motion-studio v1.0.0" --notes-file dist\release-notes-v1.0.0.md
+```
+
 ## How users get notified
 `skills/motion-studio/scripts/update_check.py` compares the installed `metadata.version` in SKILL.md with the newest version it can find. It tries two sources, in order:
 1. The GitHub **Releases** API of robin3317/motion-studio (pre-releases included).

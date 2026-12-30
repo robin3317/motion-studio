@@ -4,7 +4,7 @@ description: Upgrades the motion-studio video skill to its latest release and sh
 license: MIT
 metadata:
   author: robin3317
-  version: 0.3.1-beta
+  version: 1.0.0
 ---
 
 # Upgrade motion-studio

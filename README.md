@@ -2,7 +2,7 @@
 
 **A Claude skill that directs motion-graphics videos.** Describe what you need ("a 20-second promo for my company", "a launch teaser for my course", "add captions to this clip") and Claude plans, designs, animates, sound-designs and renders an MP4 with [HyperFrames](https://github.com/heygen-com/hyperframes).
 
-> **v0.3.0-beta, test release.** New in v0.3: videos are **3D by default**, pills, cards and buttons are drawn cleanly, fonts are chosen per video, and the skill checks its own frames ([changelog](CHANGELOG.md)). Your feedback decides what improves next ([give feedback](#feedback)).
+> **v1.0.0, first stable release.** New: the **Marker Explainer** style (ink drawings and one highlighter colour, made for explainers with a voice), and arrows that line up with their words in every language ([changelog](CHANGELOG.md)). [Tell me how it went](#feedback).
 
 ## What it makes
 
@@ -19,7 +19,7 @@
   - **Autopilot**: one brief in, finished MP4 out. It only stops to ask before paid API calls.
   - **Step-by-step**: you approve 4 checkpoints: brief + facts → script + storyboard → style frames → preview.
 - **Formats:** 16:9, 9:16, 1:1, 4:5. Default length 15–30 s.
-- **3D by default:** every video gets a real Three.js stage (logo, product or shapes with light and depth) under sharp HTML text, rendered frame-accurately. Say "2D" if you want it flat.
+- **3D by default:** every video gets a real Three.js stage (logo, product or shapes with light and depth) under sharp HTML text, rendered frame-accurately. Say "2D" if you want it flat, or pick one of the two 2D styles.
 - **Audio:** 11 bundled CC0 music tracks, 21 CC0 sound effects, automatic ducking under voice, normalized to −14 LUFS. Bring your own music, search Openverse, or use AI music with your own key.
 - **Voiceover:** optional. Use your recording, free local TTS, or a paid TTS of your choice.
 - **Any language:** script and on-screen text in the language you ask for, with proper fonts (Bangla, Arabic/RTL, Hindi, CJK…).
@@ -38,8 +38,8 @@ Every video starts from a style preset, which the skill adapts to your brand col
 | **Playful Pop** | Fun, bouncy, colourful | Consumer apps, food, kids/edu, casual brands |
 | **Tech Neon** | Dark, glowing, futuristic | SaaS, AI, dev tools, gaming, fintech |
 | **Editorial** | Magazine, artful, grid-based | Agencies, media, culture, fashion drops, brand stories |
-| **Isometric Kinetic** *(new in v0.2)* | Smart, crisp, explainer-tech: isometric objects + kinetic headlines | Tech/SaaS promos, digital products, courses, explainers, announcements with facts |
-| **Marker Explainer** *(new)* | Clear, warm: ink-outline drawings on flat paper, one highlighter colour that points at what is being said | Explainers, courses, YouTube videos with a voice, SaaS and app promos, plans, data with one point |
+| **Isometric Kinetic** | Smart, crisp, explainer-tech: isometric objects + kinetic headlines | Tech/SaaS promos, digital products, courses, explainers, announcements with facts |
+| **Marker Explainer** *(new in 1.0)* | Clear, warm: ink-outline drawings on flat paper, one highlighter colour that points at what is being said | Explainers, courses, YouTube videos with a voice, SaaS and app promos, plans, data with one point |
 
 Each style comes with its own typography, motion, transition, music and SFX rules. Every style also follows shared craft rules: one accent word per headline, a visual metaphor per scene, and text synced to the voice or the beat. Scenes are built from **26 shot recipes** (kinetic title, stat counter, 3D logo reveal, product orbit, isometric stack, terminal window, timeline, countdown, captions, end card…). See [`references/styles/`](skills/motion-studio/references/styles/) and [`references/shots/`](skills/motion-studio/references/shots/).
 
@@ -85,7 +85,7 @@ npx skills add robin3317/motion-studio
 ```
 
 **Claude desktop / Cowork (ZIP upload)**
-1. Download `motion-studio-skill-v0.3.1-beta.zip` (the newest version) from [Releases](https://github.com/robin3317/motion-studio/releases).
+1. Download `motion-studio-skill-v1.0.0.zip` (the newest version) from [Releases](https://github.com/robin3317/motion-studio/releases).
 2. In Claude, open **Settings → Capabilities → Skills**, click **Upload skill**, and choose the ZIP.
 
 **Manual**
@@ -147,14 +147,7 @@ brief & facts → script & storyboard → style frames → build (HyperFrames + 
 
 ## Feedback
 
-This is a beta and feedback shapes v0.2. After you try it, please [open a feedback issue](https://github.com/robin3317/motion-studio/issues/new?template=feedback.yml) (it takes 2 minutes) or message me directly. Most useful: your prompt, OS, what broke, and how the video looked.
-
-## Known limitations (v0.2.1-beta)
-
-- v0.2 adds Isometric Kinetic and shared craft rules. The older presets still look plainer than it does; continuous-camera "launch film" motion (morphs, motion blur) is planned next.
-- The Isometric Kinetic template is tested with music only. Headlines synced to a voiceover, in 9:16, still need real-world testing.
-- Tested on Linux and Windows (all templates build, render and pass QA). Stopping and resuming a long render is untested on Windows, and nothing is tested on macOS: reports are very welcome.
-- Product background removal (`rembg`) is untested.
+Feedback decides what improves next. After you try it, please [open a feedback issue](https://github.com/robin3317/motion-studio/issues/new?template=feedback.yml) (it takes 2 minutes) or message me directly. Most useful: your prompt, OS, what broke, and how the video looked.
 
 ---
-Made by **Robin Rahman**: [Codeonces on YouTube](https://www.youtube.com/@codeonces) · [robinrahman.me](https://robinrahman.me)
+Made by **Robin Rahman**: [Robin Rahman on YouTube](https://www.youtube.com/@iamrobinrahman) · [robinrahman.me](https://robinrahman.me)
