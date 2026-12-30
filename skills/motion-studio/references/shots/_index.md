@@ -25,7 +25,12 @@ Each card is one reusable animation idea. Times are relative to the shot start. 
 | `exploded-stack.md` | Isometric / how it works | 3–4.5 s | company, product |
 | `terminal-window.md` | UI / dev | 2.5–4 s | product, release |
 | `timeline-axis.md` | Data / history | 3–4.5 s | company, release |
+| `slot-fill.md` | Marker / list | 3.5–6 s | all |
+| `power-up.md` | Marker / cause and effect | 3.5–5 s | product, company, release |
+| `outlier-bar.md` | Marker / data | 3–4.5 s | company, product |
+| `panel-split.md` | Marker / plan | 4–6 s | product, release, company |
+| `loop-cycle.md` | Marker / process | 4–6 s | product, company |
 
-The `iso-*` and `exploded-stack` cards are built from `templates/isometric-kinetic` (`lib/iso-kit.js`) and fit the Isometric Kinetic style best, but any flat style can borrow them (recolour the faces). `terminal-window` and `timeline-axis` work in every style.
+The `iso-*` and `exploded-stack` cards are built from `templates/isometric-kinetic` (`lib/iso-kit.js`) and fit the Isometric Kinetic style best, but any flat style can borrow them (recolour the faces). `terminal-window` and `timeline-axis` work in every style. `slot-fill`, `power-up`, `outlier-bar`, `panel-split` and `loop-cycle` are built from `templates/marker-explainer` (`lib/marker-kit.js`); other flat styles can borrow them with their own tokens.
 
 Rules (see `../craft.md`): don't use the same card twice in a row; vary scale (wide → close) and direction between consecutive shots; every card's SFX cue is optional, so follow `audio.md` placement rules.

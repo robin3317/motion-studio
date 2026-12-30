@@ -39,8 +39,9 @@ Every video starts from a style preset, which the skill adapts to your brand col
 | **Tech Neon** | Dark, glowing, futuristic | SaaS, AI, dev tools, gaming, fintech |
 | **Editorial** | Magazine, artful, grid-based | Agencies, media, culture, fashion drops, brand stories |
 | **Isometric Kinetic** *(new in v0.2)* | Smart, crisp, explainer-tech: isometric objects + kinetic headlines | Tech/SaaS promos, digital products, courses, explainers, announcements with facts |
+| **Marker Explainer** *(new)* | Clear, warm: ink-outline drawings on flat paper, one highlighter colour that points at what is being said | Explainers, courses, YouTube videos with a voice, SaaS and app promos, plans, data with one point |
 
-Each style comes with its own typography, motion, transition, music and SFX rules. Every style also follows shared craft rules: one accent word per headline, a visual metaphor per scene, and text synced to the voice or the beat. Scenes are built from **21 shot recipes** (kinetic title, stat counter, 3D logo reveal, product orbit, isometric stack, terminal window, timeline, countdown, captions, end card…). See [`references/styles/`](skills/motion-studio/references/styles/) and [`references/shots/`](skills/motion-studio/references/shots/).
+Each style comes with its own typography, motion, transition, music and SFX rules. Every style also follows shared craft rules: one accent word per headline, a visual metaphor per scene, and text synced to the voice or the beat. Scenes are built from **26 shot recipes** (kinetic title, stat counter, 3D logo reveal, product orbit, isometric stack, terminal window, timeline, countdown, captions, end card…). See [`references/styles/`](skills/motion-studio/references/styles/) and [`references/shots/`](skills/motion-studio/references/shots/).
 
 ## Requirements
 

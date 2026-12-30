@@ -12,6 +12,7 @@ A preset is a **starting point**: keep its motion and typography rules, and swap
 | `tech-neon.md` | Dark, glowing, futuristic | SaaS, AI, dev tools, gaming, crypto/fintech |
 | `editorial.md` | Magazine, artful, grid-based | Agencies, media, culture, fashion drops, brand stories |
 | `isometric-kinetic.md` | Smart, crisp, explainer-tech: isometric objects + kinetic headlines, dark/paper/solid rhythm | SaaS & tech company promos, digital products, courses, explainers, B2B, announcements with facts. Has its own template: `--template isometric-kinetic` |
+| `marker-explainer.md` | Clear, warm, quick: ink-outline drawings on flat paper, one marker colour that points at what is being said | Explainers, courses, YouTube videos with a voice, "how it works", SaaS and app promos, plans, data with one point. Has its own template: `--template marker-explainer` |
 
 ## Every preset in 3D (the default), and its tokens
 Videos are 3D unless the user asks for 2D (`../three-d.md`). Each preset keeps its type, colour and motion rules; this table adds its 3D treatment and its component tokens (`../craft.md`, "Components"). Sizes are for 1080p.
@@ -26,6 +27,7 @@ Videos are 3D unless the user asks for 2D (`../three-d.md`). Each preset keeps i
 | tech-neon | Dark metal or glass with bright edges, UI as HTML cards | Dark stage, accent rim light, `glowPlane`, dust | Precise turns, parts orbiting | 10 / 20 / 999 | 2 px | 3 |
 | editorial | One sculptural object or a framed image plane | Flat even light, paper or solid background | Slow drift, hard cuts | 0 / 0 / 0 | 2 px | 2 |
 | isometric-kinetic | 2D by design (drawn isometric objects, own template). Use it only when the user asks for it, for 2D, or for a flat explainer look | – | – | 10 / – / 999 | 2 px | 3 |
+| marker-explainer | 2D by design (ink-outline drawings, own template). Use it when the user asks for it, for 2D, for an illustrated or hand-explained look, or for a flat explainer with a voice | – | – | 14 / 28 / 999 | 8 px | 3 |
 
 Whatever the preset, apply `../craft.md` (one accent word, a metaphor per scene, background rhythm, sync text to VO or beats).
 

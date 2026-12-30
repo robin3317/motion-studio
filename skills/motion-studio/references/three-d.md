@@ -1,7 +1,7 @@
 # 3D with Three.js (inside HyperFrames)
 
 ## 3D is the default
-Build every video on the 3D starter (`templates/three-starter`, what `new_project.py` creates) **unless** the user asks for 2D or flat, names a 2D style (`isometric-kinetic`), or the job is a footage edit. Don't ask "2D or 3D?". Decide, log it in `decisions.md`, and tell the user in one line that saying "2D" switches it.
+Build every video on the 3D starter (`templates/three-starter`, what `new_project.py` creates) **unless** the user asks for 2D or flat, names a 2D style (`isometric-kinetic`, `marker-explainer`), or the job is a footage edit. Don't ask "2D or 3D?". Decide, log it in `decisions.md`, and tell the user in one line that saying "2D" switches it.
 
 "3D" means **one real 3D stage with depth, light and a moving object under sharp HTML text**. It does not mean every element is a mesh:
 - In 3D: the hero object (logo, product, device, abstract shape), its supporting parts, light, camera and depth.

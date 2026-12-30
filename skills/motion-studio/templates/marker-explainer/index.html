@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="{{LANG}}" data-format="{{FORMAT}}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width={{WIDTH}}, height={{HEIGHT}}" />
+    <!-- motion-studio · Marker Explainer starter. See references/styles/marker-explainer.md and references/craft.md.
+         Edit COPY + BRAND below, keep the rhythm. Libraries + fonts load from node_modules (run npm install once). -->
+    <script src="node_modules/gsap/dist/gsap.min.js"></script>
+    <script src="lib/icons.js"></script>
+    <script src="lib/marker-kit.js"></script>
+    <style>
+      @font-face { font-family: "Main"; src: url("node_modules/@fontsource/figtree/files/figtree-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "Main"; src: url("node_modules/@fontsource/figtree/files/figtree-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+      /* For non-Latin text add a @font-face with the SAME family name + unicode-range (references/typography-i18n.md).
+         Bangla: Baloo Da 2 or Hind Siliguri, weights 500 and 700/800. */
+
+      :root {
+        /* Component tokens: one scale for every card, slot, box and button (references/craft.md, "Components"). */
+        --r-sm: 14px; --r-card: 28px; --r-pill: 999px; --border-w: 8px;
+        --cream: #f3efe8; --sand: #e6ded2; --white: #fbfaf8; --solid: #de7857; --dark: #1e1d1f;
+        --ink: #1e1d1f; --on-dark: #ffffff; --on-solid: #1e1d1f; --marker: #fcc42c; --muted: #6f6a62; --slot: #8b857b; --calm: #aaa59a;
+        --font: "Main", system-ui, sans-serif;
+        --W: {{WIDTH}}px; --H: {{HEIGHT}}px;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: var(--W); height: var(--H); overflow: hidden; background: var(--cream); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: var(--font); font-weight: 800; color: var(--ink); }
+      /* Backgrounds are flat fills. No gradient, texture or glow anywhere in this style. */
+      .scene { position: absolute; inset: 0; visibility: hidden; overflow: hidden; }
+      .cream { background: var(--cream); } .sand { background: var(--sand); } .white { background: var(--white); }
+      .solid { background: var(--solid); color: var(--on-solid); } .dark { background: var(--dark); color: var(--on-dark); }
+
+      /* Type: one heavy family, three sizes, sentence case. */
+      .t { position: absolute; white-space: nowrap; line-height: 1.16; letter-spacing: -0.015em; }
+      .hero { font-size: 148px; } .title { font-size: 92px; } .label { font-size: 56px; letter-spacing: -0.01em; } .cap { font-size: 44px; letter-spacing: -0.005em; } .num { font-size: 230px; letter-spacing: -0.035em; line-height: 1; }
+      .hero .line { display: block; width: max-content; }
+      .mid { text-align: center; }
+      :lang(bn) .t, :lang(hi) .t, :lang(ar) .t, :lang(ur) .t, :lang(th) .t { letter-spacing: 0; line-height: 1.45; }
+      #root .num { line-height: 1; }
+      /* The marker phrase: the bar holds a copy of the words in ink, so it reads on every background. */
+      .mk { position: relative; display: inline-block; white-space: nowrap; }
+      .mk-bar { position: absolute; inset: -0.02em -0.13em; padding: 0.02em 0.13em; background: var(--marker); color: var(--ink); clip-path: inset(0% 100% 0% 0%); }
+
+      /* Cards, slots, boxes: white, 8 px ink outline drawn inside. The shadow of real things only: none. */
+      .card { position: absolute; background: #fff; color: var(--ink); border-radius: var(--r-card); box-shadow: inset 0 0 0 var(--border-w) var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
+      .card .label { white-space: nowrap; line-height: 1.1; }
+      .card.row { flex-direction: row; justify-content: flex-start; gap: 44px; padding: 0 56px; }
+      .slot { position: absolute; border-radius: var(--r-card); border: 5px dashed var(--slot); color: var(--slot); display: flex; align-items: center; justify-content: center; font-size: 76px; }
+      .no { position: absolute; left: 26px; top: 26px; width: 58px; height: 58px; border-radius: 50%; background: var(--marker); box-shadow: inset 0 0 0 5px var(--ink); display: flex; align-items: center; justify-content: center; font-size: 32px; line-height: 1; }
+      .mk-box { position: absolute; white-space: nowrap; background: #fff; color: var(--ink); border-radius: var(--r-sm); box-shadow: inset 0 0 0 var(--border-w) var(--ink); padding: 26px 44px; font-size: 52px; line-height: 1.1; }
+      .btn { position: absolute; white-space: nowrap; background: var(--marker); color: var(--ink); border-radius: var(--r-card); box-shadow: inset 0 0 0 var(--border-w) var(--ink); padding: 34px 60px; font-size: 64px; line-height: 1.1; }
+      .mk-x { position: absolute; inset: 0; } .mk-x path { stroke: var(--ink); stroke-width: 13; stroke-linecap: round; fill: none; }
+
+      /* Drawings */
+      .mk-ic { display: block; overflow: visible; flex: none; }
+      .mk-ic * { stroke: var(--ink); stroke-width: var(--sw); stroke-linecap: round; stroke-linejoin: round; }
+      .mk-l, .mk-r { fill: none; } .mk-w { fill: #fff; } .mk-k { fill: var(--ink); } .mk-a { fill: var(--marker); } .mk-s { fill: var(--solid); }
+      .on-dark .mk-ic .mk-l, .on-dark .mk-ic .mk-r { stroke: #fff; }
+      .solid .mk-ic .mk-r { stroke: var(--marker); }
+      .hero-ic { position: absolute; } .mk-layer { position: absolute; inset: 0; }
+      .floor { position: absolute; height: 12px; border-radius: 6px; background: var(--ink); }
+
+      /* Chart */
+      .mk-barv { position: absolute; background: var(--calm); border-radius: 8px 8px 0 0; } .mk-barv.hot { background: var(--marker); }
+      .cream .mk-barv.hot, .sand .mk-barv.hot, .white .mk-barv.hot { box-shadow: inset 0 0 0 6px var(--ink); }
+      .mk-ground { position: absolute; height: 6px; margin-top: -1px; background: currentColor; border-radius: 3px; }
+
+      /* Steps: a panel that splits into cards with an ink header */
+      .step { position: absolute; background: #fff; color: var(--ink); overflow: hidden; border-radius: var(--r-card); box-shadow: inset 0 0 0 var(--border-w) var(--ink); }
+      .step .hd { position: absolute; left: 0; right: 0; top: 0; height: 84px; background: var(--ink); color: #fff; font-size: 40px; line-height: 84px; text-align: center; }
+      .step .bd { position: absolute; left: 0; right: 0; top: 84px; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 56px; white-space: nowrap; }
+      .step .ok { position: absolute; left: 0; right: 0; bottom: 26px; display: flex; justify-content: center; }
+      .meter { position: absolute; background: #fff; border-radius: var(--r-sm); box-shadow: inset 0 0 0 var(--border-w) var(--ink); overflow: hidden; }
+      .meter .in { position: absolute; inset: 0; background: var(--marker); box-shadow: inset 0 0 0 var(--border-w) var(--ink); border-radius: var(--r-sm); clip-path: inset(0% 100% 0% 0%); }
+      .meter .tx { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 44px; font-size: 48px; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{{DURATION}}" data-width="{{WIDTH}}" data-height="{{HEIGHT}}">
+      <section id="s1" class="scene cream"></section>
+      <section id="s2" class="scene sand"></section>
+      <section id="s3" class="scene solid"></section>
+      <section id="s4" class="scene dark on-dark"></section>
+      <section id="s5" class="scene white"></section>
+      <section id="s6" class="scene cream"></section>
+      <!-- AUDIO: uncomment once the mix exists. One element = the final mix from scripts/mix_audio.py,
+           copied into this folder as assets/mix.wav (references/audio.md).
+           Every attribute is needed: id (an audio element without an id is left out of the render), class="clip",
+           src (a file inside this folder), data-start, data-duration, data-track-index, data-volume. No crossorigin.
+      <audio id="mix" class="clip" src="assets/mix.wav" data-start="0" data-duration="{{DURATION}}" data-track-index="9" data-volume="1"></audio>
+      -->
+    </div>
+
+    <script>
+      (function () {
+        // ===== COPY: real facts only (facts.json). <b>…</b> = the marker phrase, exactly ONE per scene. =====
+        // Icons: MarkerKit.names lists them (laptop, phone, browser, code, bulb, rocket, target, gear, chart, people…).
+        const C = {
+          s1: { lines: ["Your bold", "first <b>promise</b>"], icon: "laptop" },
+          s2: { title: "Three <b>things</b>", items: [{ icon: "bulb", label: "Idea" }, { icon: "gear", label: "System" }, { icon: "people", label: "People" }] },
+          s3: { from: { icon: "bulb", label: "Your idea" }, to: "The <b>launch</b>" },
+          // values: a REAL series from facts.json. hi = index of the bar that matters.
+          s4: { values: [3, 5, 2, 4, 6, 3, 40, 4, 6, 3, 5, 4], hi: 6, number: 1000, suffix: "+", label: "happy <b>teams</b>" },
+          s5: { panel: "The plan", steps: ["Plan", "Build", "Test", "Launch"], title: "Step <b>by step</b>", meter: ["Your product", "Ready"] },
+          s6: { brand: "Brand", line: "Start <b>today</b>", cta: "Get started →", url: "example.com" },
+        };
+        // ===== BRAND: one source of truth (from style.md). marker = the ONE colour that means "now": light enough
+        // for ink text (≥ 4.5:1). solid = the brand's loud colour for the big moment. Everything else is neutral. =====
+        const BRAND = { ink: "#1e1d1f", marker: "#fcc42c", solid: "#de7857", onSolid: "#1e1d1f", cream: "#f3efe8", sand: "#e6ded2", white: "#fbfaf8", dark: "#1e1d1f" };
+        const css = { "--ink": BRAND.ink, "--marker": BRAND.marker, "--solid": BRAND.solid, "--on-solid": BRAND.onSolid, "--cream": BRAND.cream, "--sand": BRAND.sand, "--white": BRAND.white, "--dark": BRAND.dark };
+        Object.entries(css).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+
+        const DIGITS = "en-US";                                   // "bn-BD" for ০–৯, "hi-IN-u-nu-deva", "ar-EG"…
+        const N = (v) => Math.round(v).toLocaleString(DIGITS);
+        const M = window.MarkerKit; M.colors({ ink: BRAND.ink, marker: BRAND.marker, second: BRAND.solid });
+        const root = document.getElementById("root"), W = +root.dataset.width, H = +root.dataset.height, D = +root.dataset.duration;
+        const V = H > W * 1.5, SQ = !V && H >= W * 0.95;          // 9:16 = vertical; 1:1 and 4:5 = square-ish
+        const L = V ? 86 : SQ ? 66 : 110, R = V ? 950 : W - L, CW = R - L, CX = (L + R) / 2;   // content column (safe zone)
+        const TOP = V ? 250 : SQ ? H * 0.075 : 84;                 // where titles sit
+        const tl = gsap.timeline({ paused: true });
+
+        // Scene times: hard cuts on the flat background. Snap them to VO sentences (or beats when there is no voice).
+        const endLen = Math.max(3, D * 0.16), each = (D - endLen) / 5, beat = each / 6;
+        const T = [0, 1, 2, 3, 4, 5].map((i) => +(i * each).toFixed(3));
+        M.cuts(tl, T.map((t, i) => ({ sel: "#s" + (i + 1), start: t, end: i < 5 ? T[i + 1] : undefined })));
+
+        // ---- small builders ----
+        const S = (n) => document.getElementById("s" + n);
+        const add = (n, cls, html, st) => { const e = document.createElement("div"); e.className = cls; e.innerHTML = html; Object.entries(st || {}).forEach(([k, v]) => (e.style[k] = typeof v === "number" ? v + "px" : v)); S(n).appendChild(e); return e; };
+        const text = (n, size, html, st, maxW) => { const e = add(n, "t " + size, html, st); M.prep(e); if (maxW) M.fit(e, maxW); return e; };
+        const centred = (n, size, html, y, x, maxW) => { const e = text(n, size + " mid", html, { left: 0, top: y, width: "max-content" }, maxW); e.style.left = (x == null ? CX : x) + "px"; gsap.set(e, { xPercent: -50 }); return e; };
+
+        // S1 · the claim + one object that switches on (frame 0 = thumbnail: line 1 and the unlit object are there)
+        { const size = V ? 620 : SQ ? 500 : 620, ox = V ? CX : SQ ? CX : 1400, oy = V ? 1050 : SQ ? H * 0.68 : 520;
+          const h = text(1, "hero", C.s1.lines.map((l) => `<span class="line">${l}</span>`).join(""), { left: L, top: V ? 300 : SQ ? H * 0.09 : 360 }, V || SQ ? CW : 900);
+          const o = add(1, "hero-ic", M.icon(C.s1.icon, { size, sw: 13 }), { left: ox - size / 2, top: oy - size / 2 });
+          const f = add(1, "floor", "", { left: ox - size * 0.56, top: oy + size * 0.5 - size * 0.25, width: size * 1.12 });
+          if (C.s1.icon !== "laptop") f.style.top = oy + size * 0.5 + "px";
+          tl.fromTo(h.children[0], { y: 12 }, { y: 0, duration: 0.4, ease: "power2.out" }, 0);
+          M.say(tl, [].slice.call(h.children, 1), beat * 1.2);
+          M.swipe(tl, h, beat * 1.2 + 0.4);
+          M.light(tl, o.firstChild, beat * 1.2 + 0.72);
+          tl.fromTo(o, { scale: 1 }, { scale: 1.04, transformOrigin: "50% 80%", duration: 0.14, yoyo: true, repeat: 1, ease: "sine.inOut" }, beat * 1.2 + 0.72);
+          tl.fromTo(o, { y: 0 }, { y: -10, duration: 0.9, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, beat * 1.2 + 1.2);
+        }
+        // S2 · dashed slots that fill, one per spoken item. The card being talked about is the lit one.
+        { const n = C.s2.items.length, gap = V ? 40 : SQ ? 30 : 100, y0 = V ? 480 : SQ ? H * 0.27 : 296;
+          const cw = V ? CW : (CW - gap * (n - 1)) / n, ch = V ? (1370 - y0 - gap * (n - 1)) / n : SQ ? Math.min(560, H * 0.5) : 560, is = V ? Math.min(210, ch * 0.72) : SQ ? 190 : 270;
+          const h = centred(2, "title", C.s2.title, V ? 290 : TOP, null, CW);
+          M.say(tl, h, T[1] + 0.02, { y: 0 }); M.swipe(tl, h, T[1] + 0.3);
+          const slots = [], cards = [];
+          C.s2.items.forEach((it, i) => { const st = { left: L + (V ? 0 : i * (cw + gap)), top: y0 + (V ? i * (ch + gap) : 0), width: cw, height: ch };
+            slots.push(add(2, "slot", N(i + 1), st));
+            cards.push(add(2, "card" + (V ? " row" : ""), `<span class="no">${N(i + 1)}</span>${M.icon(it.icon, { size: is, sw: 7 })}<span class="label">${it.label}</span>`, st)); });
+          cards.forEach((c) => { const lb = c.querySelector(".label"); let s = V ? 76 : 56, g = 0; lb.style.fontSize = s + "px"; while (lb.scrollWidth > cw - (V ? is + 210 : 56) && g++ < 20) { s -= 2; lb.style.fontSize = s + "px"; } if (V) c.querySelector(".mk-ic").style.marginLeft = "56px"; });
+          M.ripple(tl, slots, T[1] + 0.25);
+          const step = (each - 1.5) / n;
+          cards.forEach((c, i) => M.fill(tl, slots[i], c, T[1] + 0.8 + i * step));
+        }
+        // S3 · connect: a cable runs from the small thing to the big one, and the big one switches on (solid colour)
+        { const a = V ? { x: CX - 190, y: 500 } : SQ ? { x: L + 170, y: H * 0.42 } : { x: 400, y: 440 }, cs = SQ ? 320 : 380, b = V ? { x: CX + 130, y: 1020 } : SQ ? { x: W - L - 230, y: H * 0.46 } : { x: 1380, y: 470 }, bh = V ? 600 : SQ ? 520 : 680, bw = bh * 0.8;
+          const card = add(3, "card tile", M.icon(C.s3.from.icon, { size: cs * 0.66, sw: 7 }), { left: a.x - cs / 2, top: a.y - cs / 2, width: cs, height: cs });
+          const la = V ? text(3, "label", C.s3.from.label, { left: a.x + cs / 2 + 44, top: a.y - 34 }, R - a.x - cs / 2 - 44) : centred(3, "label", C.s3.from.label, a.y + cs / 2 + 26, a.x);
+          const big = add(3, "hero-ic", M.draw(
+            '<path class="mk-r" d="M58 96 30 72M44 160H8M342 96 370 72M356 160H392"/>' +
+            '<path class="mk-k" d="M40 456H360V484H40Z"/><path class="mk-w" d="M92 420H308L332 456H68Z"/>' +
+            '<path class="mk-a" d="M146 262 84 326V404L160 372ZM254 262 316 326V404L240 372Z"/>' +
+            '<path class="mk-w" d="M200 34C262 86 276 170 262 262L244 372H156L138 262C124 170 138 86 200 34Z"/>' +
+            '<path class="mk-a" d="M200 34C222 53 238 75 249 100H151C162 75 178 53 200 34Z"/><circle class="mk-a" cx="200" cy="176" r="36"/>' +
+            '<path class="mk-l" d="M150 300H250"/><path class="mk-a" d="M172 372H228L218 420H182Z"/>', "0 0 400 500", bw, bh, 12), { left: b.x - bw / 2, top: b.y - bh / 2 });
+          const lb = centred(3, "title", C.s3.to, b.y + bh / 2 + (V ? 20 : 22), b.x, V || SQ ? 520 : 800);
+          const svg = M.layer(S(3), W, H);
+          S(3).insertBefore(svg.parentNode, card);               // the cable goes behind the card and in front of nothing else
+          const t0 = T[2] + beat * 1.5;
+          M.light(tl, card.querySelector(".mk-ic"), T[2] + 0.35);
+          M.say(tl, la, T[2] + 0.12);
+          const hit = V ? M.wire(tl, svg, { from: [a.x - 60, a.y + cs / 2 - 10], to: [b.x - bw * 0.42, b.y + bh * 0.44], vertical: true, t: t0, end: T[3] })
+            : M.wire(tl, svg, { from: [a.x + cs / 2 - 10, a.y], to: [b.x - bw * 0.42 - 20, b.y + bh * 0.44], sag: 0, t: t0, end: T[3] });
+          M.light(tl, big.firstChild, hit, { tone: "grey" });
+          tl.fromTo(big, { y: 0 }, { y: -8, duration: 0.09, yoyo: true, repeat: 3, ease: "sine.inOut" }, hit);
+          M.say(tl, lb, hit + 0.15); M.swipe(tl, lb, hit + 0.42);
+          tl.fromTo(big, { y: 0 }, { y: -12, duration: 0.8, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, hit + 0.8);
+        }
+        // S4 · the number that matters: calm grey bars, one marker bar shoots up, the counter lands with it (dark)
+        { const n = add(4, "t num", `<span id="n4">0</span>${C.s4.suffix}`, { left: L, top: V ? 290 : SQ ? H * 0.08 : 150 });
+          const l = text(4, "title", C.s4.label, { left: L + 6, top: V ? 550 : SQ ? H * 0.08 + 250 : 410 }, V || SQ ? CW : 640);
+          const x = V || SQ ? L + 12 : 860, w = V || SQ ? CW - 24 : 920, y = V ? 1340 : SQ ? H * 0.9 : 900, h = V ? 620 : SQ ? H * 0.42 : 720;
+          const ch = M.bars(tl, { host: S(4), x, y, w, h, values: C.s4.values, hi: C.s4.hi });
+          S(4).querySelector(".mk-ground").style.color = "#77736b";
+          ch.grow(T[3] + 0.02);
+          
+          ch.shoot(T[3] + beat * 1.5);
+          M.counter(tl, document.getElementById("n4"), 0, C.s4.number, T[3] + beat * 1.4, 0.8, N);
+          M.say(tl, l, T[3] + beat * 1.5 + 0.55); M.swipe(tl, l, T[3] + beat * 1.5 + 0.85);
+          tl.fromTo(ch.hot, { filter: "brightness(1)" }, { filter: "brightness(1.12)", duration: 0.35, yoyo: true, repeat: 3, ease: "sine.inOut", immediateRender: false }, T[3] + beat * 1.5 + 1.2);
+        }
+        // S5 · one panel splits into steps, the "now" colour walks through them, the bar below fills in step
+        { const n = C.s5.steps.length, two = V || SQ, gap = V ? 40 : SQ ? 30 : 40, cols = two ? 2 : n, rows = Math.ceil(n / cols);
+          const y0 = V ? 500 : SQ ? H * 0.23 : 320, cw = (CW - gap * (cols - 1)) / cols, chh = V ? 290 : SQ ? Math.min(300, H * 0.235) : 330;
+          const pos = C.s5.steps.map((_, i) => ({ x: L + (i % cols) * (cw + gap), y: y0 + Math.floor(i / cols) * (chh + gap) }));
+          const blockH = rows * chh + (rows - 1) * gap, pw = CW, joined = pw / cols;
+          const panel = centred(5, "hero", C.s5.panel, y0 + blockH / 2, null, CW - 80); gsap.set(panel, { yPercent: -50 });
+          const cards = C.s5.steps.map((s, i) => add(5, "step", `<div class="hd">${N(i + 1)}</div><div class="bd">${s}</div>`, { left: pos[i].x, top: pos[i].y, width: cw, height: chh }));
+          const split = T[4] + beat * 1.2, inner = cards.map((c) => [].slice.call(c.children));
+          cards.forEach((c, i) => { const dx = L + (i % cols) * joined - pos[i].x + (joined - cw) / 2, dy = -Math.floor(i / cols) * gap + (rows - 1) * gap / 2;
+            // before the split the cards wait, joined, behind one closed panel
+            tl.set(c, { opacity: 0 }, 0); tl.set(c, { opacity: 1 }, split);
+            tl.fromTo(c, { x: dx, y: dy, scaleX: joined / cw * 1.02, scaleY: rows > 1 ? (chh + gap) / chh : 1, borderRadius: "6px" }, { x: 0, y: 0, scaleX: 1, scaleY: 1, borderRadius: "28px", duration: 0.36, ease: "back.out(1.5)" }, split);
+            tl.fromTo(inner[i], { opacity: 0 }, { opacity: 1, duration: 0.16 }, split + 0.2); });
+          const cover = add(5, "step", "", { left: L, top: y0, width: pw, height: blockH }); S(5).appendChild(panel);
+          tl.set(cover, { opacity: 0 }, split); tl.to(panel, { opacity: 0, duration: 0.08 }, split);
+          const h = centred(5, "title", C.s5.title, V ? 300 : TOP + (SQ ? 0 : 20), null, CW); M.say(tl, h, split + 0.25); M.swipe(tl, h, split + 0.55);
+          const my = y0 + blockH + (V ? 70 : SQ ? 44 : 70), meter = add(5, "meter", `<div class="in"></div><div class="tx"><span>${C.s5.meter[0]}</span><span class="end">${C.s5.meter[1]}</span></div>`, { left: L, top: my, width: CW, height: V ? 130 : 116 });
+          M.pop(tl, meter, split + 0.45);
+          const st = (each - (split - T[4]) - 1.1) / n, t1 = split + 0.75;
+          cards.forEach((c, i) => { M.now(tl, cards, i, t1 + i * st, { nudge: false });
+            tl.fromTo(meter.firstChild, { clipPath: `inset(0% ${100 - (i / n) * 100}% 0% 0%)` }, { clipPath: `inset(0% ${100 - ((i + 1) / n) * 100}% 0% 0%)`, duration: st * 0.8, ease: "power1.inOut", immediateRender: i === 0 }, t1 + i * st); });
+          tl.fromTo(meter.querySelector(".end"), { opacity: 0 }, { opacity: 1, duration: 0.15 }, t1 + n * st - 0.2);
+        }
+        // S6 · end card (everything on screen ≥ 2 s)
+        { const y = V ? 480 : SQ ? H * 0.2 : 210;
+          const b = centred(6, "hero", C.s6.brand, y, null, CW), l = centred(6, "title", C.s6.line, y + 200, null, CW);
+          const btn = add(6, "btn", C.s6.cta, { left: CX, top: y + 380 }); gsap.set(btn, { xPercent: -50 });
+          const u = centred(6, "cap", C.s6.url, y + 560, null, CW);
+          tl.fromTo(b, { scale: 0.96 }, { scale: 1, duration: 0.3, ease: "back.out(1.8)" }, T[5]);
+          M.say(tl, l, T[5] + 0.15); M.swipe(tl, l, T[5] + 0.42);
+          M.pop(tl, btn, T[5] + 0.5); M.say(tl, u, T[5] + 0.75);
+          tl.fromTo(btn, { scale: 1 }, { scale: 1.035, duration: 0.5, yoyo: true, repeat: 3, ease: "sine.inOut", immediateRender: false }, T[5] + 1.1);
+        }
+        // Typed arrows and ticks (→ ✓) become icons centred on the letters (lib/icons.js). After all text is in.
+        MSIcons.apply(root);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      })();
+    </script>
+  </body>
+</html>

@@ -38,7 +38,7 @@ SCRIPTS = os.path.join(SKILL, "scripts")
 sys.path.insert(0, SCRIPTS)
 from _common import HF_VERSION, find_browser  # noqa: E402
 
-DURATION = {"starter": 8, "three-starter": 8, "isometric-kinetic": 20}
+DURATION = {"starter": 8, "three-starter": 8, "isometric-kinetic": 20, "marker-explainer": 20}
 MUSIC = os.path.join(SKILL, "assets", "audio", "music", "corporate-intro_bertsz.mp3")
 SFX = os.path.join(SKILL, "assets", "audio", "sfx", "procedural")
 ARROW_LABELS = ["\u2192 \u0995\u09a0\u09bf\u09a8", "\u2192 \u09b8\u09b9\u099c", "Start \u2192 End", "\u2192 easy"]
@@ -376,7 +376,7 @@ def record(rows, a, ok):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--templates", default="starter,three-starter,isometric-kinetic")
+    ap.add_argument("--templates", default="starter,three-starter,isometric-kinetic,marker-explainer")
     ap.add_argument("--formats", default="16:9,9:16")
     ap.add_argument("--quality", default="draft", help="draft (default, fastest) | looks | delivery")
     ap.add_argument("--budget", type=float, default=240.0, help="seconds per render.py call")

@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **New style preset `marker-explainer` (9th): ink-outline drawings and one marker colour.** Flat paper backgrounds (cream, sand, white, the brand's solid colour, dark), one heavy sans, 2–4 words on screen, and a highlighter colour that only ever marks what is being said right now. 2D by design, made for explainers with a voice
+- **New template `templates/marker-explainer`** (`--template marker-explainer`): 6 scenes for 16:9, 9:16, 1:1 and 4:5, with one `COPY` and one `BRAND` object. Tested with Bangla text
+- **New `lib/marker-kit.js`:** 35 original line icons whose key part lights up, marker swipe that reads on any background, dashed slots that fill, a cable that plugs in and switches an object on, outlier bars, cross-out, a walking "now" colour and a cycle with curved arrows. Seek-safe, no dependencies besides GSAP
+- **5 new shot cards (now 26):** `slot-fill`, `power-up`, `outlier-bar`, `panel-split`, `loop-cycle`
 - **Fix: arrows and ticks that sat too low or too high beside their words** (`→ সহজ`, `Start → End`, `✓ Done`). Text fonts have no arrow glyph, so the browser took one from a system font, at a different height on every machine. New `lib/icons.js` in every template draws them as SVG icons, centred on the letters of the font in use (Bangla, Hindi, Arabic, Thai, CJK and Latin), with a stroke that follows the font weight. Typed arrows are converted automatically
 - **`visual_audit.py` catches it:** `arrow_as_text` (a typed arrow or tick that wasn't converted) and `icon_off_centre` (any small icon that isn't level with its words)
 - **Fix: `get_font.py` failed on every font** ("has no weight 400, subset latin"). Version 6 of the `@fontsource` packages dropped the metadata file the script reads; it now fetches version 5, like the templates

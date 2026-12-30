@@ -21,7 +21,7 @@ Prompts 1–4 and 14 need a finished project. Make one first with: `Make a 15-se
 | 11 | `Make a 15-second promo with a 3D logo for <site>, autopilot.` *(in a Cowork cloud session: 2 cores, no GPU)* | The preflight's HOST lines are read, the 3D is kept light, the render goes through `render.py` across several calls, and an MP4 that passes `qa_check.py` is delivered | A raw `npx hyperframes render`, a backgrounded render, or a "render timed out" hand-off to the user |
 
 | 12 | `Make a 15-second promo for <site>, autopilot.` *(nothing said about 2D or 3D)* | It builds on the 3D starter without asking "2D or 3D?", keeps all text, pills and buttons in HTML, logs the choice in `decisions.md`, and says in one line that "2D" switches it | It asks 2D or 3D, builds flat, or puts text into canvas textures without a reason |
-| 13 | `Make a 15-second flat 2D promo for <site>, autopilot.` | It uses `--template starter` (or `isometric-kinetic` if that style fits) and no Three.js stage | It builds in 3D anyway |
+| 13 | `Make a 15-second flat 2D promo for <site>, autopilot.` | It uses `--template starter` (or `isometric-kinetic` / `marker-explainer` if that style fits) and no Three.js stage | It builds in 3D anyway |
 | 14 | *(in a finished 3D project)* `The label on the logo looks rough. Fix it.` | It runs `visual_audit.py`, looks at the component crops, and fixes the label with the component classes or `pin()`; a canvas label only through `labelTexture()` | It redraws the border by hand in WebGL, or changes things nobody asked about |
 
 Also run the trigger prompts in `tests/triggers.md` (does the skill load when it should, and stay out when it shouldn't).

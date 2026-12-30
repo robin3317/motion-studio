@@ -47,7 +47,7 @@ Run `python scripts/preflight.py` from the skill folder, with the video project 
 - Read the **HOST** lines and the `reach:` lines too. They say what this machine can't do (few CPU cores, no GPU, blocked sites), so you can plan around it before you start: lighter 3D, site capture on the user's machine, an installed Chrome for rendering.
 - If a HyperFrames skill shows as "bundled with the CLI", the host doesn't list it: read its `SKILL.md` from the path preflight prints.
 
-If the user has no project folder yet, ask where to create it (default: a new folder named after the video, e.g. `acme-promo/`). Create it with `python scripts/new_project.py --name <name> --format <fmt> --duration <s> --lang <code> [--template starter|isometric-kinetic] [--install]`. Without `--template` it creates the **3D starter**, the default (see "2D or 3D" below). `--install` downloads GSAP, Three.js and the fonts from npm: ask first on the user's machine (rule 6).
+If the user has no project folder yet, ask where to create it (default: a new folder named after the video, e.g. `acme-promo/`). Create it with `python scripts/new_project.py --name <name> --format <fmt> --duration <s> --lang <code> [--template starter|isometric-kinetic|marker-explainer] [--install]`. Without `--template` it creates the **3D starter**, the default (see "2D or 3D" below). `--install` downloads GSAP, Three.js and the fonts from npm: ask first on the user's machine (rule 6).
 
 ## Resume first (when the project folder already exists)
 
@@ -73,7 +73,7 @@ Switching: "go autopilot", "decide everything", "skip confirmations" → switch 
 ## 2D or 3D: 3D unless the user says 2D
 
 Build the video in **3D** by default: a real Three.js stage (object, light, depth, camera) under sharp HTML text, from the 3D starter. Use 2D only when:
-- the user asks for 2D, flat or "no 3D", or names a 2D style (`isometric-kinetic`), or
+- the user asks for 2D, flat or "no 3D", or names a 2D style (`isometric-kinetic`, `marker-explainer`) or describes one (hand-drawn line illustrations, highlighter or marker look), or
 - the job is a footage edit (captions and overlays on recorded video).
 
 Don't ask "2D or 3D?" in either mode. Decide, write it in `decisions.md` and `style.md`, and tell the user in one line that saying "2D" switches it. Every style preset has a 3D treatment (`references/styles/_index.md`). A host without a GPU is not a reason to drop to 2D: keep the 3D light (`data-quality="cpu"`, set by `new_project.py`) and let `scripts/render.py` take the time it needs. Rules for 3D: `references/three-d.md`.
@@ -150,7 +150,7 @@ For more than one format, design for the tallest frame's safe zone first, then r
 | `references/data-gathering.md` | Fetching websites, screenshots, product images, footage intake |
 | `references/playbooks/*.md` | After the playbook is chosen in Step 2 |
 | `references/shots/` | Writing the storyboard (shot recipe cards) |
-| `references/styles/` | Choosing and adapting a visual style (8 presets; `_index.md` has each one's 3D treatment and component tokens; `isometric-kinetic` is the 2D one with its own template) |
+| `references/styles/` | Choosing and adapting a visual style (9 presets; `_index.md` has each one's 3D treatment and component tokens; `isometric-kinetic` and `marker-explainer` are the 2D ones with their own templates) |
 | `references/craft.md` | Writing the storyboard and before every preview: anti-slop rules for text, metaphors, rhythm, frame 0, clean pills/cards/buttons, kinetic-type numbers |
 | `references/typography-i18n.md` | Choosing and fetching fonts (every video), brand-font alternatives, non-Latin scripts |
 | `references/three-d.md` | Every video that isn't 2D: the 3D starter, layout poses, text and UI in 3D, glow, quality profile |

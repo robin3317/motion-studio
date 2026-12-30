@@ -3,7 +3,7 @@
 
 Usage:
     python new_project.py --name acme-promo --format 9:16 [--duration 20] [--lang en]
-                          [--template three-starter|starter|isometric-kinetic] [--quality auto|cpu|standard]
+                          [--template three-starter|starter|isometric-kinetic|marker-explainer] [--quality auto|cpu|standard]
                           [--parent .] [--install]
 
 Creates <parent>/<name>/ with PROGRESS.md, brief.md, facts.json, decisions.md, script.md, storyboard.json,
@@ -12,7 +12,9 @@ Refuses to overwrite an existing project folder.
 --install runs `npm install` inside composition/ (downloads gsap + three, plus the template's @fontsource fonts; ask the user first).
 Templates: three-starter (the default: a Three.js 3D stage under 3 HTML text scenes, lib/ms3d.js),
 starter (3 scenes, 2D: use it when the user asks for 2D or for footage edits), isometric-kinetic (6 scenes,
-iso objects + kinetic headlines, lib/iso-kit.js; see references/styles/isometric-kinetic.md).
+iso objects + kinetic headlines, lib/iso-kit.js; see references/styles/isometric-kinetic.md),
+marker-explainer (6 scenes, 2D: line illustrations + marker swipes, lib/marker-kit.js; see
+references/styles/marker-explainer.md).
 --quality sets the 3D profile: cpu (no GPU: fewer particles, lighter geometry) or standard.
 auto (default) picks cpu on hosts with 4 CPU cores or fewer.
 Extra formats for the same project: run again with --composition-only --format 1:1
@@ -110,7 +112,7 @@ def main():
     ap.add_argument("--duration", type=float, default=20.0, help="seconds (default 20; brief default is 15–30)")
     ap.add_argument("--lang", default="en", help="BCP-47 language code for on-screen text, e.g. en, bn, ar")
     ap.add_argument("--template", default="three-starter",
-                    help="three-starter (3D, default) | starter (2D) | isometric-kinetic")
+                    help="three-starter (3D, default) | starter (2D) | isometric-kinetic | marker-explainer")
     ap.add_argument("--quality", default="auto", choices=["auto", "cpu", "standard"],
                     help="3D profile: cpu for hosts without a GPU. auto = cpu on 4 cores or fewer")
     ap.add_argument("--parent", default=".", help="folder to create the project in")
@@ -126,8 +128,10 @@ def main():
         sys.exit("Duration must be at least 6 s for the starter's 3-scene layout (edit scenes for shorter pieces).")
     if a.template == "three-starter" and a.duration < 7:
         sys.exit("Duration must be at least 7 s for the 3D starter's 3-scene layout (edit scenes for shorter pieces).")
-    if a.template == "isometric-kinetic" and a.duration < 12:
-        sys.exit("Duration must be at least 12 s for the isometric-kinetic 6-scene layout (delete scenes for shorter pieces).")
+    if a.template in ("isometric-kinetic", "marker-explainer"):
+        least = 12 if a.template == "isometric-kinetic" else 16
+        if a.duration < least:
+            sys.exit(f"Duration must be at least {least} s for the {a.template} 6-scene layout (delete scenes for shorter pieces).")
     proj = os.path.abspath(os.path.join(a.parent, a.name))
     comp_name = "composition" if not a.composition_only else "composition-" + a.format.replace(":", "x")
 
