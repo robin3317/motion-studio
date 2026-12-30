@@ -6,6 +6,7 @@
     <!-- motion-studio · Isometric Kinetic starter. See references/styles/isometric-kinetic.md and references/craft.md.
          Edit COPY + BRAND below, keep the rhythm. Libraries + fonts load from node_modules (run npm install once). -->
     <script src="node_modules/gsap/dist/gsap.min.js"></script>
+    <script src="lib/icons.js"></script>
     <script src="lib/iso-kit.js"></script>
     <style>
       @font-face { font-family: "Outfit"; src: url("node_modules/@fontsource/outfit/files/outfit-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
@@ -222,6 +223,8 @@
           tl.from("#s6 .row", { y: 30, opacity: 0, duration: 0.45, ease: "power3.out" }, T[5] + 0.35);
           tl.to("#s6 .pill", { scale: 1.05, duration: 0.46, yoyo: true, repeat: 3, ease: "sine.inOut" }, T[5] + 1.2);
         }
+        // Typed arrows and ticks (→ ✓) become icons centred on the letters (lib/icons.js). After all text is in.
+        MSIcons.apply(root);
         // Auto-fit headlines: shrink a headline until every line fits its column (runs once, deterministic).
         document.querySelectorAll(".hl").forEach((h) => { const w = h.parentElement.clientWidth; let s = V ? 118 : 112, guard = 0;
           while ([...h.querySelectorAll(".line")].some((ln) => ln.scrollWidth > w) && guard++ < 60) { s -= 3; h.style.fontSize = s + "px"; } });

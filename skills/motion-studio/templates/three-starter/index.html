@@ -7,6 +7,7 @@
          The 3D object moves between layout poses, so it never sits behind the text.
          See references/three-d.md. data-quality: "cpu" (no GPU) or "standard". -->
     <script src="node_modules/gsap/dist/gsap.min.js"></script>
+    <script src="lib/icons.js"></script>
     <script type="importmap">
       { "imports": {
           "three": "./node_modules/three/build/three.module.js",
@@ -128,6 +129,8 @@
       // One paused master timeline. A linear clock on it drives the 3D: frames may be requested in
       // any order, so the 3D state must be a pure function of t (references/three-d.md).
       (function () {
+        // Typed arrows and ticks (→ ✓) become icons centred on the letters (lib/icons.js). Keep this first.
+        MSIcons.apply();
         const root = document.getElementById("root");
         const duration = parseFloat(root.dataset.duration) || 8;
         const S2 = 3, S3 = {{CTA_START}};

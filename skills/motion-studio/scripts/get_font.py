@@ -7,7 +7,7 @@ Usage (project folder as working directory):
     python get_font.py "Fraunces" --list            # what the package offers; downloads nothing into the project
 
 What it does:
-- `npm pack @fontsource/<name>` (the npm registry is reachable even where font sites and CDNs are blocked;
+- `npm pack @fontsource/<name>@5` (the npm registry is reachable even where font sites and CDNs are blocked;
   no install scripts run), then copies only the .woff2 files asked for, plus the LICENSE, into
   <composition>/assets/fonts/<name>/.
 - Writes font-face.css there and prints it: paste the rules into index.html's <style>. With --as, the
@@ -39,6 +39,11 @@ def slug(name):
     return re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-")
 
 
+# Version 6 of the @fontsource packages (Dec 2026) dropped metadata.json and unicode.json, which this script
+# reads for weights, subsets, licence and unicode ranges. The templates pin version 5 as well.
+FONTSOURCE_MAJOR = "5"
+
+
 def fetch(pkg, tmp):
     npm = shutil.which("npm")
     if not npm:
@@ -48,9 +53,10 @@ def fetch(pkg, tmp):
     tgz = [f for f in os.listdir(tmp) if f.endswith(".tgz")]
     if p.returncode != 0 or not tgz:
         err = (p.stderr or p.stdout or "").strip().splitlines()
-        why = next((x for x in err if "404" in x or "ENOTFOUND" in x or "ETIMEDOUT" in x or "ECONNRE" in x), err[0] if err else "no output")
+        why = next((x for x in err if "404" in x or "ETARGET" in x or "No matching version" in x or "ENOTFOUND" in x or "ETIMEDOUT" in x or "ECONNRE" in x), err[0] if err else "no output")
         hint = ("That family is not on @fontsource under this name. Check the spelling at fontsource.org, or pick another family "
-                "(references/typography-i18n.md)." if "404" in why else "Check the network: the npm registry must be reachable.")
+                "(references/typography-i18n.md)." if "404" in why else "That family exists only in a newer package format that this script can't read. Pick another family."
+                if "ETARGET" in why or "No matching version" in why else "Check the network: the npm registry must be reachable.")
         sys.exit(f"FONT_FAILED could not fetch {pkg}: {why[:160]}\n{hint}")
     return os.path.join(tmp, tgz[0])
 
@@ -70,7 +76,7 @@ def main():
     if not name:
         sys.exit("FONT_FAILED give a font family name.")
     with tempfile.TemporaryDirectory(prefix="ms-font-") as tmp:
-        tgz = fetch(f"@fontsource/{name}", tmp)
+        tgz = fetch(f"@fontsource/{name}@{FONTSOURCE_MAJOR}", tmp)
         with tarfile.open(tgz) as tar:
             members = {m.name: m for m in tar.getmembers() if m.isfile()}
 

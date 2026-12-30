@@ -41,6 +41,7 @@ from _common import HF_VERSION, find_browser  # noqa: E402
 DURATION = {"starter": 8, "three-starter": 8, "isometric-kinetic": 20}
 MUSIC = os.path.join(SKILL, "assets", "audio", "music", "corporate-intro_bertsz.mp3")
 SFX = os.path.join(SKILL, "assets", "audio", "sfx", "procedural")
+ARROW_LABELS = ["\u2192 \u0995\u09a0\u09bf\u09a8", "\u2192 \u09b8\u09b9\u099c", "Start \u2192 End", "\u2192 easy"]
 
 
 def one_line(text, limit=220):
@@ -243,6 +244,37 @@ def tools_test(work, a, env, rows):
          and os.path.isfile(os.path.join(font_dir, "jetbrains-mono-latin-500-normal.woff2"))
          and os.path.isfile(os.path.join(font_dir, "LICENSE")),
          "woff2 + licence + credits entry" if code == 0 else one_line(out), log=out)
+
+    # Arrows beside words (0.3.2): typed arrows must come out level with Bangla and Latin text, and the audit
+    # must notice one that stayed a typed character. Fonts without an arrow glyph are the normal case.
+    code, out = sh([py, os.path.join(SCRIPTS, "new_project.py"), "--name", "arrow-test", "--format", "9:16", "--duration", "8",
+                    "--template", "starter", "--lang", "bn", "--parent", work, "--install"], env=env, timeout=600)
+    aproj = os.path.join(work, "arrow-test")
+    index = os.path.join(aproj, "composition", "index.html")
+    detail, good = one_line(out), False
+    if code == 0:
+        fcode, _ = sh([py, os.path.join(SCRIPTS, "get_font.py"), "Hind Siliguri", "--weights", "700", "--subsets", "bengali",
+                       "--as", "Body"], cwd=aproj, env=env, timeout=240)
+        with open(index, encoding="utf-8") as f:
+            page = f.read()
+        face = ('@font-face { font-family: "Body"; src: url("assets/fonts/hind-siliguri/hind-siliguri-bengali-700-normal.woff2") '
+                'format("woff2"); font-weight: 700; unicode-range: U+0980-09FF, U+0964-0965, U+200C-200D; }\n      ')
+        pills = "".join(f'<span class="pill">{t}</span>' for t in ARROW_LABELS)
+        page = page.replace("/* Design tokens", face + "/* Design tokens", 1)
+        page = page.replace('<p class="support">A short supporting line</p>', pills, 1)
+        found = {}
+        for name, text in (("icons", page), ("typed", page.replace("MSIcons.apply();", "", 1))):
+            with open(index, "w", encoding="utf-8") as f:
+                f.write(text)
+            code, out = sh([py, os.path.join(SCRIPTS, "visual_audit.py"), "--at", "4.5", "--json"], cwd=aproj, env=env, timeout=600)
+            try:
+                res = json.loads(out[out.index("{"):out.rindex("}") + 1])
+                found[name] = [f["code"] for f in res["component_findings"]] if res["components_measured"] else None
+            except ValueError:
+                found[name] = None
+        good = fcode == 0 and found["icons"] == [] and (found["typed"] or []).count("arrow_as_text") == len(ARROW_LABELS)
+        detail = f"level with the words; typed ones flagged {len(ARROW_LABELS)}/{len(ARROW_LABELS)}" if good else f"font {fcode}, {found}"
+    step("arrows beside text", good, detail, log=out)
 
     names = [f"{r['template']}-{r['format'].replace(':', 'x')}" for r in rows if r.get("steps", {}).get("render", {}).get("ok")]
     mp4 = os.path.join(work, names[0], "renders", f"{names[0]}-v1.mp4") if names else None

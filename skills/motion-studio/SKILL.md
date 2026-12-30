@@ -163,6 +163,7 @@ For more than one format, design for the tallest frame's safe zone first, then r
 - **HyperFrames CLI or skills missing**: run preflight, then follow `references/setup.md`. Don't hand-write a renderer.
 - **Website blocks fetching**: ask the user for the key facts and assets, or use screenshots they supply. Never guess the content.
 - **Borders, pills or cards look rough, or text sits off-centre in its box**: use the template's component classes and tokens (`references/craft.md`, "Components"), then run `scripts/visual_audit.py` and look at the component crops. In 3D, keep these in HTML (`references/three-d.md`, "Text and UI in 3D").
+- **An arrow or tick sits too high or too low beside its words**: it was typed as a character and came from a system font. Call `MSIcons.apply()` after the text is in the page (`references/craft.md`, rule 20). A project made before this existed: copy `templates/shared/lib/icons.js` into `composition/lib/`, load it in `<head>`, and add the call.
 - **Text overflows** (long words, non-Latin scripts): shorten the copy, reduce type size within the style's limits, or split the line across beats. Re-check the safe zones.
 - **Voice is hard to hear**: lower the music bed, deepen the ducking, and cut SFX that overlap speech. Re-test the mixed preview (`references/audio.md`).
 - **Chrome download blocked**: `scripts/render.py` switches to an installed Chrome by itself. For raw `npx hyperframes` commands (`snapshot`, `check`), set `HYPERFRAMES_BROWSER_PATH` to the path preflight prints (`references/setup.md`).

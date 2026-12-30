@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- **Fix: arrows and ticks that sat too low or too high beside their words** (`→ সহজ`, `Start → End`, `✓ Done`). Text fonts have no arrow glyph, so the browser took one from a system font, at a different height on every machine. New `lib/icons.js` in every template draws them as SVG icons, centred on the letters of the font in use (Bangla, Hindi, Arabic, Thai, CJK and Latin), with a stroke that follows the font weight. Typed arrows are converted automatically
+- **`visual_audit.py` catches it:** `arrow_as_text` (a typed arrow or tick that wasn't converted) and `icon_off_centre` (any small icon that isn't level with its words)
+- **Fix: `get_font.py` failed on every font** ("has no weight 400, subset latin"). Version 6 of the `@fontsource` packages dropped the metadata file the script reads; it now fetches version 5, like the templates
+- **Regression:** the tools row builds Bangla and Latin arrow labels and checks both sides: icons are level, typed arrows are flagged
+
 ## 0.3.1-beta (2026-11-16): macOS
 First test run on a Mac: every template, the checks, renders and stop + resume pass. One fix and a few helpers came out of it.
 - **Fix: reference analysis on FFmpeg builds without `drawtext`** (seen on macOS). `analyze_ref.py` wrote no contact sheets and still reported `ANALYSIS_DONE`. It now checks the build, makes the sheets without time labels when `drawtext` is missing and says how to read the times from the tile order; if no sheet is written at all it exits with `ANALYSIS_FAILED` and the reason

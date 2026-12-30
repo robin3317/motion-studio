@@ -5,6 +5,7 @@
     <meta name="viewport" content="width={{WIDTH}}, height={{HEIGHT}}" />
     <!-- motion-studio starter. Libraries are vendored via npm (no CDN at render time). -->
     <script src="node_modules/gsap/dist/gsap.min.js"></script>
+    <script src="lib/icons.js"></script>
     <style>
       /* Fonts come from npm (@fontsource, OFL) and load from disk, never from a CDN at render time.
          Swap them with scripts/get_font.py (references/typography-i18n.md). For non-Latin text add a
@@ -111,6 +112,8 @@
     <script>
       // One paused master timeline. Every tween is placed at an absolute time (seconds).
       // Seek-safe rules: no Date.now(), no requestAnimationFrame loops, no unseeded Math.random().
+      // Typed arrows and ticks (→ ✓) become icons centred on the letters (lib/icons.js). Keep this first.
+      MSIcons.apply();
       const tl = gsap.timeline({ paused: true });
 
       // Scene visibility: each scene is shown/hidden at absolute times (seek-safe).

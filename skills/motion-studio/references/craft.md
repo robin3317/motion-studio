@@ -31,10 +31,11 @@ Uneven borders, cramped labels and off-centre text are the fastest way to look c
 17. **Labels never wrap and are never squeezed:** `white-space: nowrap`, padding from the tokens, no fixed width. If a label doesn't fit, shorten the words.
 18. **Borders go inside the box:** `box-shadow: inset 0 0 0 var(--border-w) <colour>`, not `border` plus `overflow: hidden` (which clips the corners) and never `outline`. Border width 2–3 px at 1080p; under 2 px it flickers in video.
 19. **Centre text by its letters, not its line box:** `line-height: 1` with `text-box: trim-both cap alphabetic` and equal top and bottom padding. Horizontal padding is 1.6–2× the vertical padding. Nested corners: inner radius = outer radius − the gap.
-20. **Radius by size:** pills fully round, cards 2–3% of the frame's shorter side, small tags about half the card radius. Mixed radii on one screen need a reason.
-21. **In 3D videos components stay HTML** (over the canvas or pinned to an object), unless a label must turn with an object (`three-d.md`, "Text and UI in 3D").
+20. **Arrows and ticks are icons, never typed characters.** Text fonts have no `→` or `✓` (no Bengali font does), so the browser borrows one from a system font and it sits too low on one machine and too high on the next. `lib/icons.js` fixes this: write `→ সহজ` as usual, and `MSIcons.apply()` (already the first call in every template) turns it into an SVG centred on the letters of the font in use. Text that JavaScript writes later goes through `el.innerHTML = MSIcons.html("A → B")` and another `apply()`. In SVG `<text>` and canvas labels, draw the arrow as a shape. An emoji is not an icon. Don't nudge an arrow by hand with `top` or `margin`.
+21. **Radius by size:** pills fully round, cards 2–3% of the frame's shorter side, small tags about half the card radius. Mixed radii on one screen need a reason.
+22. **In 3D videos components stay HTML** (over the canvas or pinned to an object), unless a label must turn with an object (`three-d.md`, "Text and UI in 3D").
 
-`scripts/visual_audit.py` measures 17–19 (`label_wrapped`, `text_off_centre_*`, `tight_padding`, `inconsistent_class`) and crops every component for you to look at.
+`scripts/visual_audit.py` measures 17–20 (`label_wrapped`, `text_off_centre_*`, `tight_padding`, `inconsistent_class`, `arrow_as_text`, `icon_off_centre`) and crops every component for you to look at.
 
 ## Kinetic type: numbers that work
 Start from these, then tune by eye on a contact sheet. Times are at 30 fps.

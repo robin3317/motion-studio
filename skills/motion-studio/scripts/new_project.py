@@ -89,9 +89,10 @@ def make_composition(dest, template, fmt, duration, lang, project, quality="stan
         "HEADLINE_PX": hp, "BODY_PX": bp, "PROJECT": project, "HF_VERSION": HF_VERSION, "QUALITY": quality,
     }
     src = os.path.join(TEMPLATES, template)
-    if not os.path.isdir(src):
+    if template == "shared" or not os.path.isdir(src):
         sys.exit(f"Unknown template '{template}'. Available: {os.listdir(TEMPLATES)}")
     shutil.copytree(src, dest)
+    shutil.copytree(os.path.join(TEMPLATES, "shared"), dest, dirs_exist_ok=True)   # lib/icons.js, for every template
     for rootdir, _, files in os.walk(dest):
         for fn in files:
             if fn.endswith((".html", ".json")):

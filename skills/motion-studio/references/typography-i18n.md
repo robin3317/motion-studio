@@ -33,6 +33,7 @@ The look is close, not identical. Always tell the user about the swap.
 - Font files live inside the composition and load from disk. Never rely on a font CDN at render time.
 - The two starters load their default pair from `node_modules/@fontsource/...` (installed by `npm install`). Fonts fetched with `get_font.py` live in `composition/assets/fonts/<family>/` with their licence file.
 - Symbols from another script (e.g. the taka sign ৳ inside English text): add a second `@font-face` with the **same family name** and a `unicode-range` (e.g. `U+0980-09FF` for Bengali). The browser then uses it only for those characters.
+- Arrows and ticks (`→ ← ↑ ↓ ↗ ✓ ✕`) are missing from almost every text font. `lib/icons.js` draws them level with the words (`craft.md`, "Components", rule 20). Never add a symbol font for them.
 - Don't use `-webkit-text-stroke` for caption outlines: on fonts with overlapping contours it draws lines through the letters. Use layered `text-shadow` instead.
 - Record each font in `credits.json` (name, source, licence).
 

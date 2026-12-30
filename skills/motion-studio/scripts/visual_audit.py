@@ -12,7 +12,8 @@ What it does, all through HyperFrames' own page (so text and layout are exactly 
   2. Measures every visible component (.pill .tag .card .chip .badge .btn, button, [data-audit]):
      a label that wraps, text that overflows its box, text that is not centred in its box (measured
      on the letter shapes, not the line box), a box cut by the frame edge, the same class drawn in
-     different sizes, and text that sits over a busy part of a 3D/WebGL canvas (which `check` can't see).
+     different sizes, an arrow or tick typed as text or an icon that is not level with its words, and
+     text that sits over a busy part of a 3D/WebGL canvas (which `check` can't see).
   3. Saves one still per time with HyperFrames' labelled contact sheets, and a sheet of enlarged crops
      of every component (the real frame, scaled up), numbered like the report. For a true 3x-density
      look at one element, use preview_sheet.py --zoom.
@@ -59,12 +60,15 @@ PROBE = r"""
     var op = opacity(el); if (op < 0.05) return;
     if (b.right < 0 || b.bottom < 0 || b.left > W || b.top > H) return;
     var cs = getComputedStyle(el), txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-    var o = { k: "c", t: t, sel: path(el), cls: (typeof el.className === "string" ? el.className : "").trim().slice(0, 40), txt: txt.slice(0, 40), x: r1(b.left), y: r1(b.top), w: r1(b.width), h: r1(b.height), op: r1(op), sw: el.scrollWidth, cw: el.clientWidth, sh: el.scrollHeight, ch: el.clientHeight, br: parseFloat(cs.borderTopLeftRadius) || 0, bw: parseFloat(cs.borderTopWidth) || 0, fs: parseFloat(cs.fontSize) || 0, kids: el.children.length, words: txt ? txt.split(" ").length : 0, box: (cs.backgroundColor !== "rgba(0, 0, 0, 0)" || parseFloat(cs.borderTopWidth) > 0) ? 1 : 0 };
+    var o = { k: "c", t: t, sel: path(el), cls: (typeof el.className === "string" ? el.className : "").trim().slice(0, 40), txt: txt.slice(0, 40), x: r1(b.left), y: r1(b.top), w: r1(b.width), h: r1(b.height), op: r1(op), sw: el.scrollWidth, cw: el.clientWidth, sh: el.scrollHeight, ch: el.clientHeight, br: parseFloat(cs.borderTopLeftRadius) || 0, bw: parseFloat(cs.borderTopWidth) || 0, fs: parseFloat(cs.fontSize) || 0, kids: el.querySelectorAll("*:not(svg):not(svg *)").length === 0 ? 0 : el.children.length, words: txt ? txt.split(" ").length : 0, box: (cs.backgroundColor !== "rgba(0, 0, 0, 0)" || parseFloat(cs.borderTopWidth) > 0) ? 1 : 0 };
     var rg = textRange(el);
     if (rg && txt.length <= 60) {
       var rects = rg.getClientRects(), tops = [], tr = rg.getBoundingClientRect();
       for (var i = 0; i < rects.length; i++) { if (rects[i].width < 1) continue; var top = Math.round(rects[i].top), hit = false; for (var j = 0; j < tops.length; j++) if (Math.abs(tops[j] - top) < rects[i].height * 0.6) hit = true; if (!hit) tops.push(top); }
       o.lines = tops.length; o.tx = r1(tr.left); o.ty = r1(tr.top); o.tw = r1(tr.width); o.th = r1(tr.height);
+      var ics = el.querySelectorAll("svg"), L = tr.left, R = tr.right;   // an icon beside the words is part of the label
+      for (var q = 0; q < ics.length; q++) { var ib = ics[q].getBoundingClientRect(); if (ib.width && ib.height < tr.height * 1.6) { L = Math.min(L, ib.left); R = Math.max(R, ib.right); } }
+      o.tx = r1(L); o.tw = r1(R - L);
       if (tops.length === 1) {
         try { // where the letter shapes sit, not the line box: baseline minus half the tallest letter
           var fcs = getComputedStyle(rg.startContainer.parentElement);
@@ -76,6 +80,41 @@ PROBE = r"""
       }
     }
     say(o);
+  }
+  // Arrows and ticks. A typed one comes from a system font (text fonts don't have it) and sits at a random height.
+  var SYM = /[\u2190-\u21FF\u27F5-\u27FF\u2794-\u27BE\u2B05-\u2B07\u2713-\u2718]/;
+  var BODY = [[/[\u0980-\u09FF]/, "\u0995"], [/[\u0900-\u097F]/, "\u0915"], [/[\u0600-\u06FF]/, "\u0647"], [/[\u0E00-\u0E7F]/, "\u0E01"], [/[\u3040-\u30FF\u3400-\u9FFF]/, "\u53E3"]];
+  function half(ch) { var m = mc.measureText(ch); return (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2; }
+  function lettersMid(n) { // screen y of the middle of the letters in a one-line text node
+    var el = n.parentElement, cs = getComputedStyle(el), s = n.nodeValue, r = document.createRange(); r.selectNodeContents(n);
+    var b = r.getBoundingClientRect(); if (!b.height) return null;
+    mc.font = cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+    var m = mc.measureText(s.trim()), k = b.height / (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent); if (!(k > 0.2 && k < 5)) return null;
+    var ch = null; for (var i = 0; i < BODY.length; i++) if (BODY[i][0].test(s)) { ch = BODY[i][1]; break; }
+    var h = ch ? half(ch) : /[A-Z0-9]/.test(s) ? half("H") : (half("H") + half("x")) / 2;
+    return { y: b.top + (m.fontBoundingBoxAscent - h) * k, fs: parseFloat(cs.fontSize) * k, b: b };
+  }
+  function symbols(t, W, H) {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      var el = n.parentElement; if (!el || !SYM.test(n.nodeValue) || el.closest("script,style,[data-keep-arrows]") || opacity(el) < 0.5) continue;
+      var b = el.getBoundingClientRect(); if (b.width < 2 || b.right < 0 || b.left > W || b.bottom < 0 || b.top > H) continue;
+      say({ k: "a", t: t, sel: path(el), txt: n.nodeValue.replace(/\s+/g, " ").trim().slice(0, 40), x: r1(b.left), y: r1(b.top), w: r1(b.width), h: r1(b.height) });
+    }
+    var svgs = document.querySelectorAll("svg");
+    for (var i = 0; i < svgs.length; i++) {
+      var s = svgs[i], sb = s.getBoundingClientRect(); if (sb.width < 4 || opacity(s) < 0.5) continue;
+      var host = s.parentElement, hops = 0; while (host && !host.textContent.trim() && hops++ < 2) host = host.parentElement;
+      if (!host || host.textContent.trim().length > 60) continue;
+      var tw = document.createTreeWalker(host, NodeFilter.SHOW_TEXT), tn, best = null, gap = 1e9;
+      while ((tn = tw.nextNode())) {
+        if (!tn.nodeValue.trim() || s.contains(tn)) continue; var q = lettersMid(tn); if (!q) continue;
+        if (q.b.bottom < sb.top || q.b.top > sb.bottom) continue;       // another line
+        var d = Math.max(q.b.left - sb.right, sb.left - q.b.right); if (d > -4 && d < gap) { gap = d; best = q; }
+      }
+      if (!best || gap > best.fs * 1.5 || sb.height > best.fs * 1.4) continue;   // not an icon beside words
+      say({ k: "i", t: t, sel: path(s), txt: host.textContent.replace(/\s+/g, " ").trim().slice(0, 40), x: r1(sb.left), y: r1(sb.top), w: r1(sb.width), h: r1(sb.height), fs: r1(best.fs), off: r1((sb.top + sb.bottom) / 2 - best.y) });
+    }
   }
   function over3d(t, W, H) {
     var cvs = document.querySelectorAll("canvas");
@@ -115,6 +154,7 @@ PROBE = r"""
     var els = [], all = document.querySelectorAll(CFG.selectors);
     for (var j = 0; j < all.length; j++) { var inner = false; for (var q = 0; q < els.length; q++) if (els[q].contains(all[j]) && els[q] !== all[j] && (all[j].textContent || "").trim() === (els[q].textContent || "").trim()) inner = true; if (!inner) els.push(all[j]); }
     for (var e = 0; e < els.length; e++) { try { component(els[e], t, W, H); } catch (err) {} }
+    try { symbols(t, W, H); } catch (err3) {}
     try { over3d(t, W, H); } catch (err2) {}
     say({ k: "t", t: t, W: W, H: H, n: els.length });
   }
@@ -247,6 +287,22 @@ def judge(records, canvas):
                         "selector": items[0]["sel"], "rect": [items[0]["x"], items[0]["y"], items[0]["w"], items[0]["h"]],
                         "why": f"the same class is drawn with heights {heights} px and corner radii {radii} px: "
                                f"use one token for each"})
+    for s in records:
+        rect = [s.get("x"), s.get("y"), s.get("w"), s.get("h")]
+        if s.get("k") == "a":
+            out.append({"severity": "warning", "code": "arrow_as_text", "time": s["t"], "what": f'"{s["txt"]}"',
+                        "selector": s["sel"], "rect": rect,
+                        "why": "a typed arrow or tick comes from a system font and sits too high or too low on some "
+                               "machines: call MSIcons.apply() after the text is in, or write it with MSIcons.html() "
+                               "(lib/icons.js). In SVG or canvas text, draw it as a shape"})
+        elif s.get("k") == "i" and s.get("fs"):
+            share = abs(s["off"]) / s["fs"]
+            if abs(s["off"]) > 2 and share > 0.06:
+                out.append({"severity": "warning" if share > 0.10 else "review", "code": "icon_off_centre",
+                            "time": s["t"], "what": f'"{s["txt"]}"', "selector": s["sel"], "rect": rect,
+                            "why": f"the icon sits {abs(s['off']):.0f} px too {'low' if s['off'] > 0 else 'high'} beside "
+                                   f"its words ({share * 100:.0f}% of the font size): use class \"ico\" with "
+                                   f"MSIcons.apply() (lib/icons.js)"})
     for o in records:
         if o.get("k") == "o" and "cover" in o:
             sev = "warning" if o["cover"] >= 30 else "review"

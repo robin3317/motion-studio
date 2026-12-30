@@ -67,6 +67,16 @@ class Rules(unittest.TestCase):
         self.assertEqual([f["severity"] for f in va.judge([dict(o, cover=43)], (1080, 1920))], ["warning"])
         self.assertEqual([f["severity"] for f in va.judge([dict(o, cover=18)], (1080, 1920))], ["review"])
 
+    def test_typed_arrow_is_flagged(self):
+        a = {"k": "a", "t": 2.0, "sel": "span.pill", "txt": "\u2192 \u09b8\u09b9\u099c", "x": 10, "y": 10, "w": 90, "h": 40}
+        self.assertEqual([(f["code"], f["severity"]) for f in va.judge([a], (1080, 1920))], [("arrow_as_text", "warning")])
+
+    def test_icon_level_with_its_words(self):
+        i = {"k": "i", "t": 2.0, "sel": "svg.ico", "txt": "Hard", "x": 10, "y": 10, "w": 38, "h": 38, "fs": 48}
+        self.assertEqual(codes([dict(i, off=0.4)]), [])
+        self.assertEqual([f["severity"] for f in va.judge([dict(i, off=-4)], (1080, 1920))], ["review"])    # 8% high
+        self.assertEqual([f["severity"] for f in va.judge([dict(i, off=8)], (1080, 1920))], ["warning"])    # 17% low
+
 
 class ProbeCopy(unittest.TestCase):
     def test_original_is_untouched_and_copy_is_cleaned_up(self):
